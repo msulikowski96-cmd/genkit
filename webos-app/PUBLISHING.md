@@ -2,7 +2,7 @@
 
 Jak wystawić „Asystenta AI” w [repozytorium aplikacji webosbrew](https://repo.webosbrew.org/), według [ich zasad](https://www.webosbrew.org/develop/guides/publishing/rules).
 
-Repozytorium webosbrew nie przechowuje pliku IPK. Przechowuje tylko krótki plik YAML z linkiem do Twojego wydania na GitHubie. Wszystko, co da się przygotować w kodzie, jest gotowe. Kroki poniżej musisz wykonać sam.
+Repozytorium webosbrew nie przechowuje pliku IPK. Przechowuje tylko krótki plik YAML z linkiem do manifestu Twojej aplikacji. Wszystko, co da się przygotować bez telewizora, jest gotowe. Kroki 2 i 3 musisz wykonać sam.
 
 ## Co jest już przygotowane
 
@@ -11,38 +11,27 @@ Repozytorium webosbrew nie przechowuje pliku IPK. Przechowuje tylko krótki plik
 | ID aplikacji w Twojej przestrzeni nazw GitHuba | `io.github.msulikowski96-cmd.aiassistant` w `app/appinfo.json` |
 | Licencja dla `pool: main` (otwarty kod) | `LICENSE` w głównym katalogu (MIT) |
 | Publiczne źródło (`sourceUrl`) | https://github.com/msulikowski96-cmd/genkit (repozytorium publiczne) |
-| IPK + manifest w jednym wydaniu przez HTTPS | `ci/webos-release.yml`, do przeniesienia do `.github/workflows/` (krok 0) |
+| IPK + manifest razem pod adresem HTTPS | `release/` (serwowane z `raw.githubusercontent.com`) |
 | Ikona do listy (HTTPS) | `assets/icon160.png` |
 | Plik pakietu dla apps-repo | `homebrew/io.github.msulikowski96-cmd.aiassistant.yml` |
 | Zgodność z wersjami webOS | `webosbrew-ipk-verify`: ES5, zgodne z webOS 1.2–11 |
 
-## Krok 0: włącz automatyczne wydanie (jednorazowo)
+## Krok 1: wydanie (już zrobione)
 
-GitHub uruchamia workflow tylko z folderu `.github/workflows/`. Claude nie miał uprawnień, żeby tam zapisać plik, więc leży w `webos-app/ci/webos-release.yml`. Przenieś go na GitHubie (działa też w przeglądarce w telefonie):
+IPK i manifest leżą w `release/` w tym repozytorium. Po scaleniu do `main` GitHub serwuje je przez HTTPS z `raw.githubusercontent.com`, i na nie wskazuje plik pakietu. Nie musisz niczego klikać.
 
-1. Po scaleniu PR otwórz plik `webos-app/ci/webos-release.yml` w gałęzi `main` i naciśnij ołówek (**Edit**).
-2. W polu z nazwą pliku na górze usuń początek ścieżki i wpisz `.github/workflows/webos-release.yml`. Każdy `/` tworzy folder, a Backspace na początku pola cofa się o folder wyżej.
-3. Naciśnij **Commit changes** i zapisz do `main`.
+Do zainstalowania na telewizorze (do testu z kroku 2):
+https://raw.githubusercontent.com/msulikowski96-cmd/genkit/main/webos-app/release/io.github.msulikowski96-cmd.aiassistant_1.0.0_all.ipk
 
-## Krok 1: wydanie na GitHubie
+Kolejna wersja: podnieś `version` w `app/appinfo.json`, uruchom `npm run release` (wymaga `webosbrew-gen-manifest`, opis w `scripts/make-release.sh`) i scal zmiany w `release/` do `main`. Plik w apps-repo zostaje bez zmian.
 
-1. Scal ten PR do `main`. Ikona i licencja muszą być w `main`, bo linkują do nich manifest i plik pakietu.
-2. Utwórz tag z wersją z `app/appinfo.json`:
-   ```bash
-   git checkout main && git pull
-   git tag webos-v1.0.0
-   git push origin webos-v1.0.0
-   ```
-   Bez komputera: na GitHubie wejdź w **Releases → Draft a new release**, w polu tagu wpisz `webos-v1.0.0` (cel: `main`) i opublikuj. Workflow sam doda pliki.
-3. W zakładce **Actions** poczekaj, aż „webOS app release” skończy się na zielono. Wydanie będzie miało dwa pliki: `…_1.0.0_all.ipk` i `io.github.msulikowski96-cmd.aiassistant.manifest.json`.
-
-Przy kolejnej wersji podnieś `version` w `app/appinfo.json` i dodaj nowy tag `webos-v<wersja>`. Plik w apps-repo zostaje bez zmian, bo zawsze wskazuje najnowsze wydanie.
+Wolisz wydania na GitHubie (Releases)? Plik workflow czeka w `ci/webos-release.yml`. Przenieś go do `.github/workflows/` na GitHubie: otwórz plik, naciśnij ołówek i zmień ścieżkę w polu nazwy. Potem twórz tagi `webos-v<wersja>` i zmień `manifestUrl` w pliku pakietu na `https://github.com/msulikowski96-cmd/genkit/releases/latest/download/io.github.msulikowski96-cmd.aiassistant.manifest.json`.
 
 ## Krok 2: rzeczy, których nie zrobię za Ciebie (wymagane zasadami)
 
 Zasada „No AI Slop” mówi, że aplikacja zrobiona głównie przez AI, bez Twojego przeglądu i testów, zostanie odrzucona. Ten kod napisał agent AI, więc przed zgłoszeniem:
 
-- [ ] **Przetestuj na prawdziwym telewizorze LG.** Zainstaluj IPK z wydania na czystym systemie, uruchom aplikację, zadaj kilka pytań, sprawdź przyciski Wstecz i kolorowe. Zapisz **model TV i wersję webOS**. Trzeba je podać w zgłoszeniu, a przeglądarka ani emulator się nie liczą.
+- [ ] **Przetestuj na prawdziwym telewizorze LG.** Zainstaluj IPK (link w kroku 1) na czystym systemie, uruchom aplikację, zadaj kilka pytań, sprawdź przyciski Wstecz i kolorowe. Zapisz **model TV i wersję webOS**. Trzeba je podać w zgłoszeniu, a przeglądarka ani emulator się nie liczą.
 - [ ] **Przejrzyj kod**, szczególnie `app/js/*.js` i `my-genkit-app/src/index.ts`. Recenzent może zapytać, dlaczego coś jest napisane tak, a nie inaczej. Odpowiedź „tak napisał model” jest odrzucana.
 - [ ] **Napisz opis własnymi słowami.** W pliku YAML jest szkic z oznaczeniem `TODO`. Zasady oczekują, że opis (i najlepiej ikona) będą Twoją pracą.
 - [ ] **Dodaj zrzuty ekranu z telewizora** do `screenshots/`, a potem odkomentuj pole `screenshots` w pliku YAML.

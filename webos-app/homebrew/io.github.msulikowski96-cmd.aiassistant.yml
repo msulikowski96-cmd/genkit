@@ -3,7 +3,7 @@
 # See webos-app/PUBLISHING.md before you do.
 title: Asystent AI
 iconUri: https://raw.githubusercontent.com/msulikowski96-cmd/genkit/main/webos-app/assets/icon160.png
-manifestUrl: https://github.com/msulikowski96-cmd/genkit/releases/latest/download/io.github.msulikowski96-cmd.aiassistant.manifest.json
+manifestUrl: https://raw.githubusercontent.com/msulikowski96-cmd/genkit/main/webos-app/release/io.github.msulikowski96-cmd.aiassistant.manifest.json
 category: internet
 pool: main
 shortDescription: AI chat assistant for the TV, driven by the remote
