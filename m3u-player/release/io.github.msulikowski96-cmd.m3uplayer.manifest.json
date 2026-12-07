@@ -1,0 +1,16 @@
+{
+  "id": "io.github.msulikowski96-cmd.m3uplayer",
+  "version": "1.0.0",
+  "type": "web",
+  "title": "Odtwarzacz M3U",
+  "appDescription": "Odtwarzacz list M3U/IPTV i kanałów Ace Stream",
+  "iconUri": "https://raw.githubusercontent.com/msulikowski96-cmd/genkit/main/m3u-player/assets/icon160.png",
+  "sourceUrl": "https://github.com/msulikowski96-cmd/genkit",
+  "rootRequired": false,
+  "ipkUrl": "io.github.msulikowski96-cmd.m3uplayer_1.0.0_all.ipk",
+  "ipkHash": {
+    "sha256": "fbd8521325ae599c39fd84a985a3315e09e049000c5a7d5e924df751169e1e23"
+  },
+  "ipkSize": 22482,
+  "installedSize": 77639
+}
