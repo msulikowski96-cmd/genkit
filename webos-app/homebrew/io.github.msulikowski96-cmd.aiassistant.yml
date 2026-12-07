@@ -1,0 +1,30 @@
+# Package file for https://github.com/webosbrew/apps-repo
+# Copy it, unchanged in name, to packages/ in your fork of apps-repo and open a pull request.
+# See webos-app/PUBLISHING.md before you do.
+title: Asystent AI
+iconUri: https://raw.githubusercontent.com/msulikowski96-cmd/genkit/main/webos-app/assets/icon160.png
+manifestUrl: https://github.com/msulikowski96-cmd/genkit/releases/latest/download/io.github.msulikowski96-cmd.aiassistant.manifest.json
+category: internet
+pool: main
+shortDescription: AI chat assistant for the TV, driven by the remote
+description: |
+  TODO: rewrite this description in your own words before you submit (repository rule:
+  the description should be your own work), and add a screenshot from your TV.
+
+  Asystent AI is a chat assistant for the TV. Pick a quick question with the remote or
+  type your own with the on-screen keyboard, and read the answer from the sofa.
+
+  **You need your own server.** The app talks to a small Genkit server that you run on
+  a computer in your home network (or host yourself), using your own Google Gemini API
+  key. The server and the setup steps are in the
+  [source repository](https://github.com/msulikowski96-cmd/genkit). Enter the server
+  address once in Settings (green button).
+
+  * The interface is in Polish; the assistant answers in the language you write in.
+  * Arrow keys, OK, Back and the Magic Remote pointer are supported; the red button
+    clears the chat.
+  * No account and no data stored on the TV except the server address.
+# TODO: add screenshots taken on your TV (commit them to webos-app/screenshots/ first):
+# screenshots:
+#   - url: https://raw.githubusercontent.com/msulikowski96-cmd/genkit/main/webos-app/screenshots/chat.png
+#     caption: Chat with quick questions
