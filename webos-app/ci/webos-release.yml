@@ -1,0 +1,95 @@
+# Builds the LG webOS app and publishes it as a GitHub release for Homebrew Channel.
+#
+# GitHub only runs this from .github/workflows/webos-release.yml. It is kept here because the
+# tool that prepared it could not write workflow files; move it there (see PUBLISHING.md).
+#
+# Trigger: push a tag named webos-v<version>, where <version> equals "version" in
+# webos-app/app/appinfo.json, e.g.  git tag webos-v1.0.0 && git push origin webos-v1.0.0
+#
+# The release holds the IPK and its Homebrew manifest. The apps-repo package file points at
+#   https://github.com/<owner>/<repo>/releases/latest/download/<app id>.manifest.json
+# so every new release reaches users without another apps-repo pull request.
+name: webOS app release
+
+on:
+  push:
+    tags: ['webos-v*']
+
+permissions:
+  contents: write
+
+env:
+  # webosbrew/dev-toolbox-cli commit the manifest generator and compatibility checker are built from.
+  TOOLBOX_REF: 2d5a7b6881850d825aa7fdc6c0b5e53c91dc40d3
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: webos-app
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: webos-app/package-lock.json
+
+      - name: Check the tag matches appinfo.json
+        id: app
+        run: |
+          version=$(node -p "require('./app/appinfo.json').version")
+          id=$(node -p "require('./app/appinfo.json').id")
+          if [ "webos-v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match appinfo.json version ${version} (expected webos-v${version})"
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "id=${id}" >> "$GITHUB_OUTPUT"
+
+      - name: Build the IPK
+        run: |
+          npm ci
+          npm run lint
+          npm run package
+
+      - name: Build the webOS Homebrew toolbox
+        run: |
+          git clone --quiet https://github.com/webosbrew/dev-toolbox-cli "$RUNNER_TEMP/toolbox"
+          git -C "$RUNNER_TEMP/toolbox" checkout --quiet "$TOOLBOX_REF"
+          cargo build --release --locked --manifest-path "$RUNNER_TEMP/toolbox/Cargo.toml" -p gen-manifest -p ipk-verify
+
+      - name: Check compatibility and write the Homebrew manifest
+        env:
+          APP_ID: ${{ steps.app.outputs.id }}
+          VERSION: ${{ steps.app.outputs.version }}
+        run: |
+          tools="$RUNNER_TEMP/toolbox/target/release"
+          ipk="dist/${APP_ID}_${VERSION}_all.ipk"
+          "$tools/webosbrew-ipk-verify" -f markdown "$ipk" >> "$GITHUB_STEP_SUMMARY"
+          "$tools/webosbrew-gen-manifest" \
+            -p "$ipk" \
+            -o "dist/${APP_ID}.manifest.json" \
+            -i "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/webos-app/assets/icon160.png" \
+            -l "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            -r false
+          cat "dist/${APP_ID}.manifest.json"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_ID: ${{ steps.app.outputs.id }}
+          VERSION: ${{ steps.app.outputs.version }}
+        run: |
+          files=("dist/${APP_ID}_${VERSION}_all.ipk" "dist/${APP_ID}.manifest.json")
+          # A release made on github.com creates the tag itself, so it already exists here.
+          if gh release view "${GITHUB_REF_NAME}" > /dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "${files[@]}" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" "${files[@]}" \
+              --title "Asystent AI ${VERSION} (webOS)" \
+              --notes "LG webOS TV app. Install it from Homebrew Channel, or with \`ares-install\` from the IPK below." \
+              --latest
+          fi

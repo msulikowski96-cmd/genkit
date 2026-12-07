@@ -48,6 +48,10 @@ Serwer udostępnia teraz:
 | GET    | `/api/status` | `{ ok, hasGoogleApiKey, model }`                            |
 | POST   | `/api/chat`   | body `{ messages: [{ role: "user" \| "model", text }] }` → `{ reply, model }` |
 
+## Publikacja w Homebrew Channel
+
+Aplikacja jest przygotowana do zgłoszenia w repozytorium [webosbrew](https://repo.webosbrew.org/): ID, licencja, automatyczne wydanie z manifestem i plik pakietu. Kroki do zrobienia, w tym test na telewizorze wymagany zasadami, są w [PUBLISHING.md](PUBLISHING.md).
+
 ## 2. Zainstaluj na telewizorze
 
 1. Na TV zainstaluj aplikację **Developer Mode** ze sklepu LG Content Store, zaloguj się kontem [LG Developer](https://webostv.developer.lge.com/) i włącz **Dev Mode Status** oraz **Key Server**.
@@ -69,7 +73,7 @@ Pozostałe komendy:
 | Komenda              | Co robi                                         |
 | -------------------- | ----------------------------------------------- |
 | `npm run lint`       | sprawdza poprawność aplikacji (`ares-package --check`) |
-| `npm run package`    | buduje `dist/com.msulikowski.aiassistant_1.0.0_all.ipk` |
+| `npm run package`    | buduje `dist/io.github.msulikowski96-cmd.aiassistant_1.0.0_all.ipk` |
 | `npm run install-tv` | instaluje pakiet na TV                          |
 | `npm run launch`     | uruchamia aplikację na TV                       |
 | `npm run inspect`    | otwiera Web Inspector (debugowanie na TV)       |

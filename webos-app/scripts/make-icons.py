@@ -1,4 +1,7 @@
-"""Generate the webOS launcher icons (icon.png 80x80, largeIcon.png 130x130).
+"""Generate the app icons.
+
+- app/icon.png (80x80) and app/largeIcon.png (130x130): webOS launcher icons.
+- assets/icon160.png (160x160): icon for the Homebrew Channel listing.
 
 Usage: python3 scripts/make-icons.py   (needs Pillow)
 """
@@ -6,7 +9,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-APP_DIR = Path(__file__).resolve().parent.parent / "app"
+ROOT = Path(__file__).resolve().parent.parent
+APP_DIR = ROOT / "app"
+ASSETS_DIR = ROOT / "assets"
 SCALE = 8  # draw large, then downsample for smooth edges
 
 
@@ -57,4 +62,6 @@ def draw_icon(size: int) -> Image.Image:
 if __name__ == "__main__":
     draw_icon(80).save(APP_DIR / "icon.png")
     draw_icon(130).save(APP_DIR / "largeIcon.png")
-    print("Icons written to", APP_DIR)
+    ASSETS_DIR.mkdir(exist_ok=True)
+    draw_icon(160).save(ASSETS_DIR / "icon160.png")
+    print("Icons written to", APP_DIR, "and", ASSETS_DIR)
