@@ -7,6 +7,7 @@
     "preview": "ares-launch --hosted app",
     "lint": "ares-package --check app",
     "package": "ares-package app -o dist",
+    "release": "bash scripts/make-release.sh",
     "install-tv": "ares-install -d tv dist/io.github.msulikowski96-cmd.aiassistant_1.0.0_all.ipk",
     "launch": "ares-launch -d tv io.github.msulikowski96-cmd.aiassistant",
     "inspect": "ares-inspect -d tv --app io.github.msulikowski96-cmd.aiassistant --open",
