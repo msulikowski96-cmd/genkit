@@ -1,0 +1,19 @@
+{
+  "name": "webos-m3u-player",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LG webOS TV app: M3U / IPTV playlist player with Ace Stream support.",
+  "scripts": {
+    "lint": "ares-package --check app",
+    "package": "ares-package app -o dist",
+    "release": "bash scripts/make-release.sh",
+    "install-tv": "ares-install -d tv dist/io.github.msulikowski96-cmd.m3uplayer_1.0.0_all.ipk",
+    "launch": "ares-launch -d tv io.github.msulikowski96-cmd.m3uplayer",
+    "inspect": "ares-inspect -d tv --app io.github.msulikowski96-cmd.m3uplayer --open",
+    "deploy": "npm run package && npm run install-tv && npm run launch",
+    "test": "node test/m3u.test.js"
+  },
+  "devDependencies": {
+    "@webos-tools/cli": "^3.2.6"
+  }
+}
